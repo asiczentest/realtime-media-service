@@ -78,6 +78,35 @@ public class WebRTCSignalingHandler extends TextWebSocketHandler {
                     log.info("⚠ Target session not found!");
                 }
                 break;
+            case "chat":
+                String chatTarget = (String) data.get("target");
+                String chatFrom = sessionToUuid.get(session);
+
+                data.put("from", chatFrom);
+
+                WebSocketSession chatTargetSession = sessions.get(chatTarget);
+                if (chatTargetSession != null && chatTargetSession.isOpen()) {
+                    String chatMsg = objectMapper.writeValueAsString(data);
+                    chatTargetSession.sendMessage(new TextMessage(chatMsg));
+                    log.info("💬 Chat forwarded from {} → {}", chatFrom, chatTarget);
+                } else {
+                    log.warn("⚠ Chat target not found: {}", chatTarget);
+                }
+                break;
+
+            case "end-call":
+                String endTarget = (String) data.get("target");
+                String endFrom = sessionToUuid.get(session);
+
+                data.put("from", endFrom);
+
+                WebSocketSession endTargetSession = sessions.get(endTarget);
+                if (endTargetSession != null && endTargetSession.isOpen()) {
+                    String endMsg = objectMapper.writeValueAsString(data);
+                    endTargetSession.sendMessage(new TextMessage(endMsg));
+                    log.info("📵 End-call forwarded from {} → {}", endFrom, endTarget);
+                }
+                break;
             default: log.warn("⚠ Unknown message type: {}", type);
         }
     }
