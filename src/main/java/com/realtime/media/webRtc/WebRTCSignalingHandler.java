@@ -107,6 +107,23 @@ public class WebRTCSignalingHandler extends TextWebSocketHandler {
                     log.info("📵 End-call forwarded from {} → {}", endFrom, endTarget);
                 }
                 break;
+
+            case "typing", "read-receipt", "file":
+                String fwdTarget = (String) data.get("target");
+                String fwdFrom = sessionToUuid.get(session);
+                data.put("from", fwdFrom);
+
+                if (type.equals("typing")) {
+                    data.put("fromName", userMap.get(fwdFrom));
+                }
+
+                WebSocketSession fwdSession = sessions.get(fwdTarget);
+                if (fwdSession != null && fwdSession.isOpen()) {
+                    fwdSession.sendMessage(new TextMessage(objectMapper.writeValueAsString(data)));
+                    log.info("📨 {} forwarded from {} → {}", type, fwdFrom, fwdTarget);
+                }
+                break;
+
             default: log.warn("⚠ Unknown message type: {}", type);
         }
     }
