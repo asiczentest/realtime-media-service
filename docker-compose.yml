@@ -1,0 +1,16 @@
+version: "3.9"
+
+services:
+  webrtc-app:
+    build: .
+    container_name: webrtc-app
+    ports:
+      - "8080:8080"
+    environment:
+      SPRING_APPLICATION_NAME: realtime-media-service
+      SERVER_PORT: 8080
+      LOGGING_LEVEL_ORG_SPRINGFRAMEWORK_WEB_SOCKET: DEBUG
+      SPRING_WEBSOCKET_MAX_TEXT_MESSAGE_SIZE: 65536
+      SPRING_WEBSOCKET_MAX_BINARY_MESSAGE_SIZE: 65536
+      SPRING_THYMELEAF_CACHE: "false"
+    restart: unless-stopped
